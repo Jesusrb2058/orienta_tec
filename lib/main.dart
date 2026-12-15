@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:orienta_tec/app/theme/tema_app.dart';
 import 'package:orienta_tec/core/mapa_repositorio.dart';
+import 'package:orienta_tec/core/servicio_sesion.dart';
+import 'package:orienta_tec/features/auth/puerta_sesion.dart';
 import 'features/home/presentation/screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Restaura la sesión (Firebase Auth). El administrador no usa inicio de sesión.
+  await servicioSesion.iniciar();
   // Lee el modo de apariencia guardado antes de mostrar la primera pantalla,
   // para que no parpadee entre claro y oscuro.
   await controladorTema.cargar();
@@ -30,7 +34,8 @@ class OrientaTecApp extends StatelessWidget {
         darkTheme: temaOscuro(),
         // ThemeMode.system sigue el modo del teléfono automáticamente.
         themeMode: modo,
-        home: HomeScreen(admin: admin),
+        // Usuarios: primero el login (o invitado). Administrador: directo al editor.
+        home: admin ? const HomeScreen(admin: true) : const PuertaSesion(hijo: HomeScreen()),
       ),
     );
   }

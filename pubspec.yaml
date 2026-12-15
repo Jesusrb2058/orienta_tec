@@ -2,7 +2,7 @@ name: orienta_tec
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.10+11
+version: 1.1.0+12
 
 environment:
   sdk: ^3.13.4
@@ -23,6 +23,8 @@ dependencies:
   firebase_storage: ^12.4.1 # <--- Agregar para almacenar archivos/fotos
   qr_flutter: ^4.1.0
   app_links: ^7.2.2
+  firebase_core: ^3.15.2 # Inicio de sesión (Firebase Authentication)
+  firebase_auth: ^5.7.0
 
 
 dev_dependencies:

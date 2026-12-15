@@ -6,6 +6,7 @@ import 'package:orienta_tec/core/servicio_actualizacion.dart';
 import 'package:orienta_tec/core/iconos_salon.dart';
 import 'package:orienta_tec/core/servicio_comunidad.dart';
 import 'package:orienta_tec/core/servicio_fotos.dart';
+import 'package:orienta_tec/core/servicio_sesion.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData, SystemUiOverlayStyle;
@@ -1233,6 +1234,82 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
     );
   }
 
+  /// Hoja de la cuenta: quién está dentro y cómo salir (o iniciar sesión).
+  void _menuCuenta() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Paleta.of(context).superficie,
+      constraints: const BoxConstraints(maxWidth: 560),
+      builder: (ctx) {
+        final p = Paleta.of(ctx);
+        final u = servicioSesion.usuario;
+        final etiqueta = switch (u?.proveedor) {
+          'microsoft' => 'Cuenta Microsoft',
+          'control' => 'Número de control',
+          'demo' => 'Modo demostración',
+          _ => null,
+        };
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: p.primario,
+                  child: Text(
+                    u?.iniciales ?? '?',
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  u?.nombre ?? 'Invitado',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: p.texto),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  u == null ? 'Estás usando la app sin cuenta.' : u.principal,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: p.textoSec),
+                ),
+                if (etiqueta != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(color: p.chip, borderRadius: BorderRadius.circular(20)),
+                    child: Text(etiqueta, style: TextStyle(fontSize: 12.5, color: p.acento, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      servicioSesion.salir();
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.primario,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    icon: Icon(u == null ? Icons.login : Icons.logout),
+                    label: Text(u == null ? 'Iniciar sesión' : 'Cerrar sesión'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _irA(LatLng destino, double zoom, {int ms = 600}) {
     if (!_mapaListo) return;
     final cam = _mapa.camera;
@@ -2384,6 +2461,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       barHintText: 'Buscar salón o edificio',
       barLeading: Icon(Icons.search, color: p.acento),
       barTrailing: [
+        if (!widget.admin)
+          ListenableBuilder(
+            listenable: servicioSesion,
+            builder: (context, _) => IconButton(
+              icon: Icon(
+                servicioSesion.usuario == null ? Icons.account_circle_outlined : Icons.account_circle,
+                color: p.acento,
+              ),
+              tooltip: 'Cuenta',
+              onPressed: _menuCuenta,
+            ),
+          ),
         ValueListenableBuilder<ThemeMode>(
           valueListenable: controladorTema,
           builder: (context, modo, _) => IconButton(
